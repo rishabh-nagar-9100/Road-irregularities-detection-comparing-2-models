@@ -1,0 +1,284 @@
+# YOLOv8n Training Configuration
+# Trained on Road Damage Dataset (Kaggle)
+# Platform: Google Colab (Tesla T4 GPU)
+# Framework: Ultralytics 8.4.28, PyTorch 2.10.0+cu128
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 IMPROVEMENTS (Software-Only Accuracy Boost)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Expected Improvement: +0.05-0.08 mAP
+# These settings implement fixes 1.1-1.5 from optimization roadmap
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Dataset paths
+path: ./road_data
+train: data/images
+val: data/images
+
+# Classes (3 classes - trained model)
+names:
+  0: pothole
+  1: crack
+  2: manhole
+
+# Number of classes
+nc: 3
+
+# Model configuration
+model: yolov8n.pt  # nano model for fast inference (3M params, 8.1 GFLOPs)
+
+# Training hyperparameters (used during training)
+epochs: 50
+batch: 16
+imgsz: 640
+device: 0  # cuda device (Tesla T4), or 'cpu'
+
+# Augmentation
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+degrees: 0.0
+translate: 0.1
+scale: 0.5
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.0
+
+# Optimization
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.1: CLASS-AWARE GEOMETRIC FILTERING
+# ═══════════════════════════════════════════════════════════════════════════════
+# Different aspect ratios for different defect types
+geometric_filtering:
+  enabled: true
+  
+  # Aspect ratio ranges (WIDTH / HEIGHT)
+  aspect_ratios:
+    pothole:
+      min: 0.5
+      max: 3.0
+      reason: "Potholes are roughly circular"
+    
+    crack:
+      min: 1.5
+      max: 25.0
+      reason: "Cracks are elongated, thin (hairline 2-5px)"
+    
+    manhole:
+      min: 0.6
+      max: 1.8
+      reason: "Manhole covers are circular"
+  
+  # Minimum area thresholds (pixels²)
+  min_areas:
+    pothole: 50
+    crack: 30      # Lower threshold for thin cracks
+    manhole: 80
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.2: CRACK-AWARE CLAHE ENHANCEMENT
+# ═══════════════════════════════════════════════════════════════════════════════
+# Dual-stage CLAHE designed specifically for crack detection
+clahe_enhancement:
+  enabled: true
+  
+  crack_specific:
+    enabled: true
+    
+    # Stage 1: Aggressive shadow recovery
+    stage1:
+      clip_limit: 3.5        # Higher than standard (2.0) for aggressive enhancement
+      tile_grid_size: [6, 6] # Tighter tiles (8x8 standard) for better local contrast
+    
+    # Stage 2: Morphological enhancement
+    stage2:
+      enabled: true
+      kernel_size: 3         # Target 2-5px hair-line cracks
+      morphology: "tophat"   # Extracts small, thin dark features
+      blend_alpha: 0.35      # How much morphology to blend (0.0-1.0)
+    
+    # Stage 3: Contrast stretching
+    stage3:
+      normalize: true        # Stretch to full 0-255 range
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.3: CLASS-ADAPTIVE SAHI CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+# Different SAHI settings for different defect types
+sahi_configuration:
+  enabled: true
+  
+  crack:
+    tile_size: 512       # Smaller tiles preserve crack pixel-width
+    overlap: 0.65        # Higher overlap (vs 0.5) ensures no cracks missed
+    reason: "Thin objects need higher resolution and better coverage"
+  
+  pothole:
+    tile_size: 640       # Standard, robust to slicing
+    overlap: 0.50        # Standard SAHI settings work well
+    reason: "Larger objects, more robust to slicing"
+  
+  manhole:
+    tile_size: 640       # Large objects, easy to detect
+    overlap: 0.40        # Lower overlap reduces compute overhead
+    reason: "Large objects need less coverage redundancy"
+  
+  default:
+    tile_size: 640
+    overlap: 0.50
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.4: CLASS-AWARE NMS (Non-Maximum Suppression)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Different IoU thresholds for NMS by class
+nms_configuration:
+  crack:
+    iou_threshold: 0.30     # Allow more overlap for thin cracks
+    reason: "Overlapping cracks are common, don't over-suppress"
+  
+  pothole:
+    iou_threshold: 0.45     # Standard NMS
+    reason: "Clean separation expected"
+  
+  manhole:
+    iou_threshold: 0.45     # Standard NMS
+    reason: "Clean separation expected"
+  
+  default:
+    iou_threshold: 0.45
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.5: CLASS-AWARE CONFIDENCE THRESHOLDING
+# ═══════════════════════════════════════════════════════════════════════════════
+# Different confidence thresholds by class difficulty
+confidence_thresholds:
+  # Rationale: Model confidence varies by class difficulty
+  # - Cracks are hard → lower confidence → accept more false positives
+  # - Manholes are easy → higher confidence → be more strict
+  
+  crack:
+    threshold: 0.40         # Lower (cracks are hard to detect)
+    reason: "Cracks are thin, small → accept more false positives"
+  
+  pothole:
+    threshold: 0.45         # Medium
+    reason: "Potholes moderately hard to detect"
+  
+  manhole:
+    threshold: 0.55         # Higher (easy to detect)
+    reason: "Manholes are large, easy → stricter threshold"
+  
+  default: 0.50
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.6: TEMPORAL SMOOTHING (Video Mode)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Reduce detection flicker across video frames
+temporal_smoothing:
+  enabled: false    # Enable for video processing
+  window_size: 3    # Look at 3 frames (current + ±1)
+  
+  consistency_bonus: 0.10  # Boost confidence if detection consistent across frames
+  iou_threshold: 0.5       # Consider same detection if IoU > 0.5
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 FIX 1.7: POST-DETECTION REFINEMENT
+# ═══════════════════════════════════════════════════════════════════════════════
+# Refine detection boxes based on actual image content
+refinement_engine:
+  enabled: true
+  
+  crack_box_refinement:
+    enabled: true
+    method: "edge_detection"
+    edge_detector: "canny"
+    canny_low: 50
+    canny_high: 150
+    confidence_boost: 0.05   # Boost confidence if clear edges detected
+    edge_density_threshold: 0.10  # Minimum edge density for boost
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DETECTION THRESHOLDS (Legacy - kept for compatibility)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Note: These are overridden by class-specific thresholds above
+conf_thres: 0.5       # Global fallback
+iou_thres: 0.45       # Global fallback
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SEVERITY THRESHOLDS
+# ═══════════════════════════════════════════════════════════════════════════════
+severity:
+  low:
+    area_max: 5000
+    confidence_max: 0.6
+  medium:
+    area_max: 15000
+    confidence_max: 0.8
+  high:
+    area_min: 15000
+    confidence_min: 0.8
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TRAINED MODEL RESULTS (Baseline - Before Phase 1)
+# ═══════════════════════════════════════════════════════════════════════════════
+baseline_results:
+  overall:
+    mAP_50: 0.775
+    mAP_50_95: 0.430
+    precision: 0.751
+    recall: 0.712
+  
+  per_class:
+    pothole:
+      mAP_50: 0.710
+      precision: 0.693
+      recall: 0.638
+    
+    crack:
+      mAP_50: 0.697      # ← CRITICAL GAP (lowest performer)
+      precision: 0.694
+      recall: 0.622
+    
+    manhole:
+      mAP_50: 0.918
+      precision: 0.866
+      recall: 0.875
+  
+  speed:
+    preprocess_ms: 0.7
+    inference_ms: 2.2
+    postprocess_ms: 1.2
+    total_ms: 4.1
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EXPECTED PHASE 1 RESULTS (After Implementation)
+# ═══════════════════════════════════════════════════════════════════════════════
+expected_results:
+  overall:
+    mAP_50: 0.82  # +0.045 (from 0.775)
+    precision: 0.77
+    recall: 0.74
+  
+  per_class:
+    pothole:
+      mAP_50: 0.73  # +0.02
+    
+    crack:
+      mAP_50: 0.78  # +0.08 (main improvement)
+    
+    manhole:
+      mAP_50: 0.92  # +0.002
+  
+  timeline: "2-3 weeks implementation"
+  effort_level: "Low"

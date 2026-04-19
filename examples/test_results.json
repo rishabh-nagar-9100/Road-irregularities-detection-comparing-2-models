@@ -1,0 +1,46 @@
+[
+  {
+    "class": "pothole",
+    "class_id": 0,
+    "confidence": 0.91,
+    "bbox": {
+      "x1": 100,
+      "y1": 100,
+      "x2": 250,
+      "y2": 250,
+      "width": 150,
+      "height": 150,
+      "area": 22500
+    },
+    "severity": "high",
+    "severity_score": 0.688,
+    "gps": {
+      "latitude": 28.6139,
+      "longitude": 77.209,
+      "altitude": null
+    },
+    "timestamp": "2026-04-19T12:41:26.441516"
+  },
+  {
+    "class": "crack",
+    "class_id": 1,
+    "confidence": 0.65,
+    "bbox": {
+      "x1": 300,
+      "y1": 200,
+      "x2": 350,
+      "y2": 250,
+      "width": 50,
+      "height": 50,
+      "area": 2500
+    },
+    "severity": "low",
+    "severity_score": 0.284,
+    "gps": {
+      "latitude": 28.6139,
+      "longitude": 77.209,
+      "altitude": null
+    },
+    "timestamp": "2026-04-19T12:41:26.441520"
+  }
+]

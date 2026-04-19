@@ -1,0 +1,74 @@
+# YOLOv8n Training Configuration
+# Trained on Road Damage Dataset (Kaggle)
+# Platform: Google Colab (Tesla T4 GPU)
+# Framework: Ultralytics 8.4.28, PyTorch 2.10.0+cu128
+
+# Dataset paths
+path: ./road_data
+train: data/images
+val: data/images
+
+# Classes (3 classes - trained model)
+names:
+  0: pothole
+  1: crack
+  2: manhole
+
+# Number of classes
+nc: 3
+
+# Model configuration
+model: yolov8n.pt  # nano model for fast inference (3M params, 8.1 GFLOPs)
+
+# Training hyperparameters (used during training)
+epochs: 50
+batch: 16
+imgsz: 640
+device: 0  # cuda device (Tesla T4), or 'cpu'
+
+# Augmentation
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+degrees: 0.0
+translate: 0.1
+scale: 0.5
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.0
+
+# Optimization
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+# Detection thresholds
+conf_thres: 0.5
+iou_thres: 0.45
+
+# Severity thresholds
+severity:
+  low:
+    area_max: 5000
+    confidence_max: 0.6
+  medium:
+    area_max: 15000
+    confidence_max: 0.8
+  high:
+    area_min: 15000
+    confidence_min: 0.8
+
+# Trained Model Results (Validation)
+# ====================================
+# Overall: mAP@0.5=0.775, mAP@0.5:0.95=0.430, P=0.751, R=0.712
+# Pothole: mAP@0.5=0.710, P=0.693, R=0.638
+# Crack:   mAP@0.5=0.697, P=0.694, R=0.622
+# Manhole: mAP@0.5=0.918, P=0.866, R=0.875
+# Speed:   0.7ms preprocess, 2.2ms inference, 1.2ms postprocess

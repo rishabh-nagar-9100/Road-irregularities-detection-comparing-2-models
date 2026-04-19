@@ -1,0 +1,1 @@
+"""Severity estimation sub-package"""

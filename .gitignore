@@ -1,0 +1,91 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.hypothesis/
+
+# Models & Large Files
+models/*.pt
+!models/.gitkeep
+
+# Data
+data/images/*
+data/videos/*
+data/uploads/*
+data/annotated/*
+!data/images/.gitkeep
+!data/videos/.gitkeep
+!data/uploads/.gitkeep
+!data/annotated/.gitkeep
+
+# Results
+results/*
+!results/.gitkeep
+logs/*
+!logs/.gitkeep
+storage/*
+!storage/.gitkeep
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
