@@ -55,20 +55,27 @@ An autonomous UAV-based system for real-time detection of road surface irregular
 
 ### Core Capabilities
 - **Real-time Detection** ⚡ - YOLOv8-nano with **2.2ms inference** per image
-- **Multi-class Detection** 🎯 - Detect 3 road irregularity types:
+- **Multi-class Detection** 🎯 - Detect 4 road irregularity types:
   - Pothole (structural damage)
   - Crack (surface fracture)
-  - Manhole (utility access covers)
+  - Rutting (longitudinal wear)
+  - Depression (surface settlement)
 - **Severity Classification** 📊 - Automatic 3-level severity scoring
 - **GPS Geotagging** 📍 - Real-time coordinate attachment
 - **REST API** 🌐 - FastAPI backend with interactive docs
 - **Web Dashboard** 💻 - Leaflet.js map visualization
 - **Edge-Ready** 📱 - Optimized for embedded systems
 
-### Model Performance
-- **mAP@0.5**: 77.5% | **mAP@0.5:0.95**: 43.0%
-- **Precision**: 75.1% | **Recall**: 71.2%
-- **Inference Speed**: 4.1ms per image (~244 FPS)python src/api/main.py
+### ⚠️ Model Performance (VERIFIED - April 2026)
+**Overall Accuracy: 70.6%** (Respectable for MVP, not production-grade)
+- **Weighted Precision**: 71.6% | **Weighted Recall**: 70.6%
+- **Per-Class Performance**:
+  - ✅ Pothole: 81% AP@50 (Best performer)
+  - ⚠️ Crack: 69% AP@50
+  - ⚠️ Rutting: 63% AP@50 (Worst performer)
+  - ⚠️ Depression: 62% AP@50
+- **Inference Speed**: 2.2ms per image
+- **Note**: 19 percentage point gap between best (Pothole) and worst (Depression) class indicates class imbalancepython src/api/main.py
 
 # Then open dashboard
 open dashboard/index.html

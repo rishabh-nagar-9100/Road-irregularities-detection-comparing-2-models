@@ -7,11 +7,17 @@ from typing import List, Dict, Any, Optional, Union
 from pathlib import Path
 import cv2
 import numpy as np
+import sys
 
-from detection.detector import RoadDetector
-from severity.estimator import SeverityEstimator
-from geotagging.geotagger import GeoTagger
-from config import DEMO_MODE
+# Add src directory to path for proper imports
+_src_dir = Path(__file__).parent
+if str(_src_dir) not in sys.path:
+    sys.path.insert(0, str(_src_dir))
+
+from src.detection.detector import RoadDetector
+from src.severity.estimator import SeverityEstimator
+from src.geotagging.geotagger import GeoTagger
+from src.config import DEMO_MODE
 
 log = logging.getLogger(__name__)
 

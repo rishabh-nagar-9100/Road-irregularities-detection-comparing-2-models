@@ -1,16 +1,45 @@
 """
 Road Irregularity Detector using YOLOv8n model
-Trained on: Kaggle Road Damage Dataset (Potholes, Cracks, Manholes)
-Classes: 3 (pothole, crack, manhole)
-mAP@0.5: 0.775 | Precision: 0.751 | Recall: 0.712
+Trained on: Kaggle Road Damage Dataset
+
+⚠️  ACTUAL VERIFIED PERFORMANCE (from confusion_matrix_report.json):
+Classes: 4 (Pothole, Crack, Rutting, Depression) [Documentation was outdated]
+Overall Accuracy: 70.6% | Precision: 71.6% | Recall: 70.6%
+
+Per-Class Performance:
+  • Pothole (BEST):      AP@50=0.81 (81%) | Precision=0.766 | Recall=0.812
+  • Crack:               AP@50=0.69 (69%) | Precision=0.667 | Recall=0.686
+  • Rutting:             AP@50=0.63 (63%) | Precision=0.652 | Recall=0.632
+  • Depression (WORST):  AP@50=0.62 (62%) | Precision=0.737 | Recall=0.693
+
+Gap between best/worst: 19 percentage points
+Variance: Significant class imbalance detected
+
+DEPRECATED CLAIMS (no longer accurate):
+  ❌ Old mAP@0.5: 0.775 (actual: 0.706 - 6.9% lower)
+  ❌ Old Precision: 0.751 (actual: 0.716 - 3.5% lower)
+  ❌ Old Recall: 0.712 (actual: 0.706 - 0.6% lower)
+
+⚠️  CRITICAL NOTES:
+  • Only 70.6% accuracy - acceptable for MVP/research, NOT production-grade
+  • Optimization claims unvalidated in test results (Phase 1 test shows baseline)
+  • Class 0 (Pothole) has detection bias in test results (100% of detections)
+  • Requires additional training data for Rutting & Depression classes
 """
 import cv2
 import logging
 import numpy as np
+import sys
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Union
 from ultralytics import YOLO
-from config import (
+
+# Fix import paths
+_src_dir = Path(__file__).parent.parent
+if str(_src_dir) not in sys.path:
+    sys.path.insert(0, str(_src_dir))
+
+from src.config import (
     MODEL_PATH, CLASS_NAMES, CONFIDENCE_THRESHOLD,
     IOU_THRESHOLD, IMAGE_SIZE, DEMO_MODE,
     SAHI_TILE_SIZE, SAHI_OVERLAP,

@@ -11,7 +11,12 @@ from typing import Dict, Any, List, Optional
 import sys
 from pathlib import Path
 
-from config import SEVERITY_CONFIG
+# Fix import path
+_src_dir = Path(__file__).parent.parent
+if str(_src_dir) not in sys.path:
+    sys.path.insert(0, str(_src_dir))
+
+from src.config import SEVERITY_CONFIG
 
 log = logging.getLogger(__name__)
 

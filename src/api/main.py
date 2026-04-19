@@ -14,6 +14,7 @@ import logging
 import time
 import uuid
 import asyncio
+import sys
 from functools import partial
 from datetime import datetime
 from pathlib import Path
@@ -27,9 +28,14 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from pipeline import DetectionPipeline
-from storage.db import ResultStore
-from config import (
+# Fix import paths
+_src_dir = Path(__file__).parent
+if str(_src_dir) not in sys.path:
+    sys.path.insert(0, str(_src_dir))
+
+from src.pipeline import DetectionPipeline
+from src.storage.db import ResultStore
+from src.config import (
     API_HOST, API_PORT, UPLOADS_DIR, ANNOTATED_DIR,
     CONFIDENCE_THRESHOLD, MAX_CONCURRENT_REQUESTS,
 )

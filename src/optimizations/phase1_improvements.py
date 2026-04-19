@@ -554,6 +554,7 @@ def apply_all_phase1_optimizations(
     image: np.ndarray,
     enable_temporal_smoothing: bool = False,
     temporal_smoother: Optional[TemporalSmoother] = None,
+    frame_id: int = 0,
 ) -> List[Dict]:
     """
     Apply all Phase 1 optimizations in sequence.
@@ -564,6 +565,16 @@ def apply_all_phase1_optimizations(
     3. NMS (suppress overlapping)
     4. Refinement (tighten boxes)
     5. Temporal smoothing (optional, for video)
+    
+    Args:
+        detections: List of detection dicts
+        image: Input image
+        enable_temporal_smoothing: Enable temporal smoothing
+        temporal_smoother: TemporalSmoother instance
+        frame_id: Current frame ID (for temporal smoothing)
+    
+    Returns:
+        Optimized detections list
     """
     
     # Step 1: Class-aware confidence thresholding
@@ -585,8 +596,7 @@ def apply_all_phase1_optimizations(
     
     # Step 5: Temporal smoothing (optional)
     if enable_temporal_smoothing and temporal_smoother is not None:
-        # Caller must manage frame_id
-        # detections = temporal_smoother.update(detections, frame_id)
-        pass
+        detections = temporal_smoother.update(detections, frame_id)
+        log.info(f"Phase1: After temporal smoothing: {len(detections)}")
     
     return detections

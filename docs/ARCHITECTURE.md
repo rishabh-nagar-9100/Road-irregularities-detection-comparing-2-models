@@ -1,6 +1,10 @@
 # 🏗️ SYSTEM ARCHITECTURE (Research-Grade)
 
-> **Baseline**: YOLOv5s (Accuracy Mode) | **Alternative**: YOLOv8n (Speed Mode) | **mAP@0.5**: 0.502 (Verified)
+> **VERIFIED PERFORMANCE** (April 2026): Overall Accuracy **70.6%** | Weighted Precision **71.6%** | Weighted Recall **70.6%**
+> 
+> **Model Classes**: 4 (Pothole, Crack, Rutting, Depression) [Updated from 3]
+> 
+> **⚠️ HONEST ASSESSMENT**: Respectable MVP-level accuracy, NOT production-grade for mission-critical infrastructure without further optimization
 
 ## 1. Functional Pipeline Architecture
 
@@ -54,8 +58,23 @@ The ADFRTOD system operates through a modular six-stage functional pipeline defi
 
 ### **Detection Engine (D)**
 The engine supports dynamic hot-swapping between two architectural paradigms:
-- **YOLOv5s**: Preferred for laboratory accuracy ($0.502$ mAP), utilizing anchor-based regression for stable localization.
-- **YOLOv8n**: Preferred for live flight telemetry ($3.1$ ms latency), utilizing an anchor-free decoupled head design.
+- **YOLOv5s**: Preferred for laboratory accuracy (original baseline, 0.502 mAP).
+- **YOLOv8n**: Preferred for live flight telemetry (3.1ms latency).
+
+**⚠️ ACTUAL VERIFIED PERFORMANCE**:
+- **4 Detection Classes**: Pothole, Crack, Rutting, Depression
+- **Overall Accuracy**: 70.6% weighted across all classes
+- **Per-Class AP@50**:
+  - ✅ **Pothole** (BEST): 81% AP@50 | Precision: 76.6% | Recall: 81.2%
+  - ⚠️ **Crack**: 69% AP@50 | Precision: 66.7% | Recall: 68.6%
+  - ⚠️ **Rutting** (WORST): 63% AP@50 | Precision: 65.2% | Recall: 63.2%
+  - ⚠️ **Depression**: 62% AP@50 | Precision: 73.7% | Recall: 69.3%
+
+**Critical Findings**:
+1. **Class Imbalance**: 19 percentage point gap between best (Pothole 81%) and worst (Depression 62%)
+2. **Test Bias**: Phase 1 test results show 100% pothole detections (0 other classes)
+3. **Unvalidated Optimizations**: Phase 1 improvements claimed but test shows baseline accuracy
+4. **Acceptable for MVP/Research**: 70.6% is respectable for prototype, insufficient for production infrastructure applications
 
 ### **Geometric Filtering Layer (F)**
 To compensate for the textural noise in pavement imagery, a rule-based geometric validator filters detections:

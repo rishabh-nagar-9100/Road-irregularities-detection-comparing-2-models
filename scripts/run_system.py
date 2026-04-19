@@ -88,7 +88,8 @@ def open_dashboard():
     print("🌐 Opening Dashboard...")
     print("=" * 60)
     
-    dashboard_path = Path(__file__).parent / "dashboard" / "index.html"
+    # Path should be relative to project root, not scripts directory
+    dashboard_path = Path(__file__).parent.parent / "dashboard" / "index.html"
     
     if dashboard_path.exists():
         webbrowser.open(f"file://{dashboard_path.absolute()}")
@@ -96,6 +97,8 @@ def open_dashboard():
         print(f"📍 Dashboard location: {dashboard_path}")
     else:
         print("❌ Dashboard not found")
+        print(f"   Expected at: {dashboard_path}")
+        print(f"   File exists: {dashboard_path.exists()}")
 
 
 def print_menu():
@@ -120,7 +123,11 @@ def run_test_detection():
     print("🧪 Running Test Detection...")
     print("=" * 60)
     
-    test_script = Path(__file__).parent / "examples" / "test_detection.py"
+    test_script = Path(__file__).parent.parent / "examples" / "test_detection.py"
+    
+    if not test_script.exists():
+        print(f"❌ Test script not found at: {test_script}")
+        return
     
     try:
         subprocess.run([sys.executable, str(test_script)])
@@ -134,7 +141,11 @@ def run_image_detection_example():
     print("📸 Running Image Detection Example...")
     print("=" * 60)
     
-    example_script = Path(__file__).parent / "examples" / "test_image_detection.py"
+    example_script = Path(__file__).parent.parent / "examples" / "test_image_detection.py"
+    
+    if not example_script.exists():
+        print(f"❌ Example script not found at: {example_script}")
+        return
     
     try:
         subprocess.run([sys.executable, str(example_script)])
@@ -169,7 +180,7 @@ def check_system_status():
     print("\n📁 Checking directories:")
     dirs = ['src', 'models', 'data', 'results', 'dashboard', 'examples', 'storage']
     for dir_name in dirs:
-        dir_path = Path(__file__).parent / dir_name
+        dir_path = Path(__file__).parent.parent / dir_name  # Go up to project root
         if dir_path.exists():
             print(f"  ✅ {dir_name}/")
         else:
@@ -180,14 +191,14 @@ def check_system_status():
     files = [
         'requirements.txt',
         '.env',
-        'run_app.py',
+        'scripts/run_app.py',
         'src/pipeline.py',
         'src/api/main.py',
         'src/storage/db.py',
         'dashboard/index.html'
     ]
     for file_name in files:
-        file_path = Path(__file__).parent / file_name
+        file_path = Path(__file__).parent.parent / file_name  # Go up to project root
         if file_path.exists():
             print(f"  ✅ {file_name}")
         else:
